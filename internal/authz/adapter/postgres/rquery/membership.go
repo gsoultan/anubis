@@ -3,8 +3,8 @@ package authzrquery
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // MembershipListRow is a membership with how many people hold it now.

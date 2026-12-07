@@ -20,7 +20,6 @@ import (
 	"github.com/gsoultan/anubis/internal/platform/config"
 	"github.com/gsoultan/anubis/internal/platform/crypto/keyring"
 	"github.com/gsoultan/anubis/internal/platform/database"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // The three bindings. Each ciphertext the master key produces is tied to a
@@ -87,7 +86,7 @@ func Run(ctx context.Context, logger *slog.Logger, args []string) error {
 	if err != nil {
 		return err
 	}
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+	pool, err := database.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}

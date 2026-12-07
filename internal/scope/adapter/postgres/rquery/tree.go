@@ -1,6 +1,6 @@
 package scopermquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // The tree's writes are database functions, and deliberately.
 //

@@ -5,7 +5,8 @@ package integration
 import (
 	"context"
 	"fmt"
-	"github.com/jackc/pgx/v5"
+	"github.com/gsoultan/anubis/internal/platform/database"
+	"github.com/gsoultan/caduceus"
 	"net/url"
 	"os"
 	"testing"
@@ -134,17 +135,17 @@ func TestDatabaseRolesCannotExceedTheirPrivilege(t *testing.T) {
 		}
 	}
 
-	connAs := func(role string) *pgx.Conn {
+	connAs := func(role string) *caduceus.Conn {
 		t.Helper()
 		u := *base
 		u.User = url.UserPassword(role, "probe")
-		c, cerr := pgx.Connect(ctx, u.String())
+		c, cerr := database.Connect(ctx, u.String())
 		if cerr != nil {
 			t.Fatalf("connect as %s: %v", role, cerr)
 		}
 		return c
 	}
-	mustRefuse := func(c *pgx.Conn, what, sql string) {
+	mustRefuse := func(c *caduceus.Conn, what, sql string) {
 		t.Helper()
 		if _, err := c.Exec(ctx, sql); err == nil {
 			t.Errorf("%s was ALLOWED: %s", what, sql)

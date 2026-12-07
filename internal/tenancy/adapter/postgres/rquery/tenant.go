@@ -1,6 +1,6 @@
 package tenancyrquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 var UpdateTenant = storm.SQLExec(`
 UPDATE tenants SET name = $2, updated_at = now() WHERE id = $1`)

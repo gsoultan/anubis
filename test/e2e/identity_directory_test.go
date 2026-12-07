@@ -6,6 +6,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	_ "github.com/gsoultan/caduceus/stdlib" // database/sql driver "caduceus"
 	"net/http"
 	"os"
 	"strings"
@@ -13,7 +14,6 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
-	_ "github.com/jackc/pgx/v5/stdlib"
 
 	anubisv1 "github.com/gsoultan/anubis/gen/go/anubis/v1"
 	"github.com/gsoultan/anubis/gen/go/anubis/v1/anubisv1connect"
@@ -75,7 +75,7 @@ func TestIdentityAttributesAreSealedInTheDatabase(t *testing.T) {
 	}
 
 	// 2. The database holds none of it in the clear.
-	db, err := sql.Open("pgx", dbURL)
+	db, err := sql.Open("caduceus", dbURL)
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
@@ -188,7 +188,7 @@ func TestClearingAttributesEmptiesTheColumn(t *testing.T) {
 	set(map[string]string{"note": "temporary"})
 	set(map[string]string{})
 
-	db, err := sql.Open("pgx", dbURL)
+	db, err := sql.Open("caduceus", dbURL)
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
@@ -332,7 +332,7 @@ func TestRealmCategoriesListWithoutARealm(t *testing.T) {
 	   second half of this test -- that naming a realm does count -- actually
 	   runs. realms[0] is whatever sorts first, which on a database carrying
 	   leftover probe realms is an empty one. */
-	db, err := sql.Open("pgx", dbURL)
+	db, err := sql.Open("caduceus", dbURL)
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
@@ -459,7 +459,7 @@ func TestRealmCategoriesRefuseAnotherTenantsRealm(t *testing.T) {
 	ctx := context.Background()
 	token := platformLogin(t)
 
-	db, err := sql.Open("pgx", dbURL)
+	db, err := sql.Open("caduceus", dbURL)
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
@@ -558,7 +558,7 @@ func TestIdentityCarriesItsRetentionDeadline(t *testing.T) {
 		t.Fatalf("fresh internal identity already carries a retention deadline: %d", got)
 	}
 
-	db, err := sql.Open("pgx", dbURL)
+	db, err := sql.Open("caduceus", dbURL)
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}

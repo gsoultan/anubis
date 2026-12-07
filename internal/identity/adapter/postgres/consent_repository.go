@@ -7,7 +7,7 @@ import (
 	identityrquery "github.com/gsoultan/anubis/internal/identity/adapter/postgres/rquery"
 	identitydomain "github.com/gsoultan/anubis/internal/identity/domain"
 	"github.com/gsoultan/anubis/internal/platform/database"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // ListConsents is the lawful basis for processing one person's data. Scoped by

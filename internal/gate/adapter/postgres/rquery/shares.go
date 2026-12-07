@@ -3,7 +3,7 @@ package gaterquery
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
+	"github.com/gsoultan/storm/v2"
 )
 
 // ShareRow is one live record share, as the snapshot carries it: who may do

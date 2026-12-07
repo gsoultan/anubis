@@ -3,8 +3,8 @@ package gaterquery
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // AxisRow is one scope axis the gate evaluates against — the snapshot's own

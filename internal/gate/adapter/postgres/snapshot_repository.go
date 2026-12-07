@@ -3,13 +3,13 @@ package gatepg
 import (
 	"context"
 	"encoding/json"
+	"github.com/gsoultan/caduceus"
 	"time"
 
 	gaterquery "github.com/gsoultan/anubis/internal/gate/adapter/postgres/rquery"
 	"github.com/gsoultan/anubis/internal/gate/snapshot"
 	"github.com/gsoultan/anubis/internal/platform/database"
 	"github.com/gsoultan/anubis/internal/shared/apperr"
-	"github.com/jackc/pgx/v5"
 )
 
 // LoadSnapshot freezes one tenant's catalog for the gate. Every query runs
@@ -17,9 +17,9 @@ import (
 // different MVCC snapshots yields a torn read: a grant referencing a scope
 // node absent from the node map, silently wrong roughly weekly (ADR-0005 §10).
 func (s *Repository) LoadSnapshot(ctx context.Context, tenantID, tenantSlug string, revokedWindow time.Duration) (*snapshot.Data, error) {
-	tx, err := s.Pool().BeginTx(ctx, pgx.TxOptions{
-		IsoLevel:   pgx.RepeatableRead,
-		AccessMode: pgx.ReadOnly,
+	tx, err := s.Pool().BeginTx(ctx, caduceus.TxOptions{
+		IsoLevel: caduceus.RepeatableRead,
+		ReadOnly: true,
 	})
 	if err != nil {
 		return nil, apperr.ErrInternal.Wrap(err)
@@ -233,7 +233,7 @@ func (s *Repository) WatchCatalog(ctx context.Context, onBump func(tenantID stri
 		return err
 	}
 	defer conn.Release()
-	raw := conn.Conn()
+	raw := conn
 	if _, err := raw.Exec(ctx, "LISTEN anubis_catalog"); err != nil {
 		return err
 	}

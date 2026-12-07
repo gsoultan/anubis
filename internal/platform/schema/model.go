@@ -46,7 +46,7 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/gsoultan/storm"
+	"github.com/gsoultan/storm/v2"
 )
 
 // APIKey is public.api_keys. The authrmodel package documents this table's
@@ -78,6 +78,7 @@ func (m *APIKey) Schema(t *storm.Table) {
 	t.Col(&m.CreatedBy).NoIndex()
 	t.Index(&m.Lookup).Unique().Where("revoked_at IS NULL").Named("api_keys_lookup")
 	t.Index(&m.Tenant, &m.RevokedAt).Named("api_keys_tenant")
+	t.Comment("The tenant's machine credentials (ADR-0011). Created by platform users; authenticate as the tenant's system, never as any person.")
 }
 
 // Application is public.applications. The tenancyrmodel package documents this table's
@@ -205,6 +206,7 @@ func (m *AuthPage) Schema(t *storm.Table) {
 	t.Index(&m.RealmID, &m.Kind).Unique().Where("realm_id IS NOT NULL").Named("auth_pages_one_per_realm")
 	t.ForeignKey(&m.ApplicationID, &m.Tenant).References(&ref0, &ref0.ID, &ref0.Tenant).Named("auth_pages_application_id_tenant_id_fkey").OnDelete(storm.SetNull)
 	t.ForeignKey(&m.RealmID, &m.Tenant).References(&ref1, &ref1.ID, &ref1.Tenant).Named("auth_pages_realm_fkey").OnDelete(storm.SetNull)
+	t.Col(&m.RealmID).Comment("Optional realm binding. Resolution: slug -> application -> realm -> default.")
 }
 
 // CatalogSyncRun is what one catalog sync attempt did.
@@ -496,6 +498,7 @@ func (m *GrantScope) Schema(t *storm.Table) {
 	t.Index(&m.ScopeNodeID, &m.AxisCode).Named("grant_scopes_node")
 	t.ForeignKey(&m.GrantID, &m.TenantID).References(&ref0, &ref0.ID, &ref0.Tenant).Named("grant_scopes_grant_id_tenant_id_fkey").OnDelete(storm.Cascade)
 	t.ForeignKey(&m.ScopeNodeID, &m.TenantID, &m.AxisCode).References(&ref1, &ref1.ID, &ref1.Tenant, &ref1.AxisCode).Named("grant_scopes_scope_node_id_tenant_id_axis_code_fkey").OnDelete(storm.Restrict)
+	t.Col(&m.Mode).Comment("include = the grant applies here; exclude = carved out of this grant's includes on the same axis.")
 }
 
 // Grant is one role given to one identity, optionally scoped.
@@ -766,6 +769,7 @@ func (m *MembershipEntryScope) Schema(t *storm.Table) {
 	t.CheckNamed("membership_entry_scopes_mode_check", "mode = ANY (ARRAY['include'::text, 'exclude'::text])")
 	t.ForeignKey(&m.EntryID, &m.TenantID).References(&ref0, &ref0.ID, &ref0.TenantID).Named("membership_entry_scopes_entry_id_tenant_id_fkey").OnDelete(storm.Cascade)
 	t.ForeignKey(&m.ScopeNodeID, &m.TenantID, &m.AxisCode).References(&ref1, &ref1.ID, &ref1.Tenant, &ref1.AxisCode).Named("membership_entry_scopes_scope_node_id_tenant_id_axis_code_fkey").OnDelete(storm.Restrict).NoIndex()
+	t.Col(&m.Mode).Comment("Copied verbatim onto every grant this entry materialises. See grant_scopes.mode.")
 }
 
 // MembershipMember is one assignment of a person to a membership (0054).
@@ -931,6 +935,7 @@ func (m *Permission) Schema(t *storm.Table) {
 	t.Col(&m.RequiresAmr).Default("'{}'::text[]")
 	t.Col(&m.MinAssurance).Default("1")
 	t.Col(&m.Module).Default("''::text")
+	t.Col(&m.Key).Generated("((((app_slug || ':'::text) || resource) || ':'::text) || action)")
 	t.UniqueNamed("permissions_application_id_resource_action_key", &m.Application, &m.Resource, &m.Action)
 	t.CheckNamed("permissions_min_assurance_check", "(min_assurance >= 1) AND (min_assurance <= 3)")
 	t.CheckNamed("permissions_risk_check", "risk = ANY (ARRAY['normal'::text, 'sensitive'::text, 'critical'::text])")
@@ -1040,6 +1045,7 @@ func (m *PlatformAssignment) Schema(t *storm.Table) {
 	t.Index(&m.Operator, &m.Tenant).Unique().Where("(revoked_at IS NULL) AND (tenant_id IS NOT NULL)").Named("platform_assignments_live")
 	t.Index(&m.Operator).Unique().Where("(revoked_at IS NULL) AND (tenant_id IS NULL)").Named("platform_assignments_live_global")
 	t.Index(&m.Operator, &m.Tenant, &m.RevokedAt).Named("platform_assignments_lookup")
+	t.Comment("Which tenants a platform user may administer. Never a substitute for a grant, which is what a tenant's own members hold.")
 }
 
 // PlatformRefreshToken is public.platform_refresh_tokens. The controlrmodel package documents this table's
@@ -1095,6 +1101,9 @@ func (m *PlatformUser) Schema(t *storm.Table) {
 	t.CheckNamed("platform_users_username_check", "username ~ '^[a-zA-Z0-9][a-zA-Z0-9._-]{1,62}$'::text")
 	t.Index(storm.Lower(&m.Email)).Unique().Where("(email IS NOT NULL) AND (email <> ''::text)").Named("platform_users_email")
 	t.Index(storm.Lower(&m.Username)).Unique().Named("platform_users_username")
+	t.Comment("Who operates this installation (ADR-0011). Deliberately unrelated to identities: a tenant user is not an operator and cannot become one.")
+	t.Col(&m.TotpLastStep).Comment("Monotonic single-use guard: a TOTP step is accepted at most once.")
+	t.Col(&m.TotpSecretEnc).Comment("AES-256-GCM under the master key, AAD = platform_users.id.")
 }
 
 // RealmCategory is public.realm_categories. The identityrmodel package documents this table's
@@ -1171,6 +1180,7 @@ func (m *Realm) Schema(t *storm.Table) {
 	t.CheckNamed("realms_code_check", "code ~ '^[a-z][a-z0-9_]{1,30}$'::text")
 	t.CheckNamed("realms_kind_check", "kind = ANY (ARRAY['internal'::text, 'partner'::text, 'public'::text, 'service'::text])")
 	t.CheckNamed("realms_min_assurance_check", "(min_assurance >= 1) AND (min_assurance <= 3)")
+	t.Col(&m.FactorEnrolmentDeadline).Comment("When required_factors starts being enforced against members who have not enrolled. NULL = not in force. Future = grace period, sign-in works and warns. Past = enrol-or-deny. See docs/enrolment-rollout.md.")
 }
 
 // RefreshToken is public.refresh_tokens. The authrmodel package documents this table's
@@ -1350,6 +1360,8 @@ func (m *Role) Schema(t *storm.Table) {
 	t.UniqueNamed("roles_id_tenant_id_key", &m.ID, &m.Tenant)
 	t.UniqueNamed("roles_tenant_id_name_key", &m.Tenant, &m.Name)
 	t.ForeignKey(&m.ApplicationID, &m.Tenant).References(&ref0, &ref0.ID, &ref0.Tenant).Named("roles_application_id_tenant_id_fkey").OnDelete(storm.Cascade).NoIndex()
+	t.Comment("The tenant's own roles: what its people can be given. Administration of a tenant is never here — that is platform_assignments (ADR-0011).")
+	t.Col(&m.DeprecatedAt).Comment("Retired from the catalog: cannot be granted anew, keeps working for every grant that already names it. NULL = live.")
 }
 
 // RoutePolicy is public.route_policies. The tenancyrmodel package documents this table's
@@ -1582,6 +1594,8 @@ func (m *ScopeSyncSource) Schema(t *storm.Table) {
 	t.CheckNamed("scope_sync_sources_kind_check", "kind = ANY (ARRAY['http'::text, 'db_query'::text, 'db_table'::text])")
 	t.CheckNamed("scope_sync_sources_status_check", "status = ANY (ARRAY['active'::text, 'disabled'::text])")
 	t.Index(&m.NextRunAt).Where("(status = 'active'::text) AND (next_run_at IS NOT NULL)").Named("scope_sync_sources_due")
+	t.Col(&m.IntervalSeconds).Comment("Seconds between scheduled runs. 0 = manual only. Floor of 300 when set.")
+	t.Col(&m.NextRunAt).Comment("When the scheduler should next run this source. NULL = manual only.")
 }
 
 // Session is public.sessions. The authrmodel package documents this table's

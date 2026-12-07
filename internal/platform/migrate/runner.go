@@ -17,12 +17,11 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/gsoultan/caduceus"
 	"io/fs"
 	"log/slog"
 	"sort"
 	"strings"
-
-	"github.com/jackc/pgx/v5"
 )
 
 // advisoryLockKey is arbitrary but fixed: one lock guards schema evolution.
@@ -54,7 +53,7 @@ type Result struct {
 
 // Run applies all pending migrations. conn must be a dedicated connection
 // (the advisory lock is connection-scoped).
-func (r *Runner) Run(ctx context.Context, conn *pgx.Conn) (*Result, error) {
+func (r *Runner) Run(ctx context.Context, conn *caduceus.Conn) (*Result, error) {
 	if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock($1)", advisoryLockKey); err != nil {
 		return nil, fmt.Errorf("migrate: advisory lock: %w", err)
 	}
@@ -138,7 +137,7 @@ func (r *Runner) files() ([]string, error) {
 // Baseline records every embedded migration as applied WITHOUT running any
 // of them. For adopting an existing database (or one rebuilt by
 // bench/rebuild.sh), never for a fresh one.
-func (r *Runner) Baseline(ctx context.Context, conn *pgx.Conn) (int, error) {
+func (r *Runner) Baseline(ctx context.Context, conn *caduceus.Conn) (int, error) {
 	files, err := r.files()
 	if err != nil {
 		return 0, err
@@ -160,7 +159,7 @@ func (r *Runner) Baseline(ctx context.Context, conn *pgx.Conn) (int, error) {
 	return n, nil
 }
 
-func publicTableCount(ctx context.Context, conn *pgx.Conn) (int, error) {
+func publicTableCount(ctx context.Context, conn *caduceus.Conn) (int, error) {
 	var n int
 	err := conn.QueryRow(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public'").Scan(&n)
 	return n, err
@@ -169,7 +168,7 @@ func publicTableCount(ctx context.Context, conn *pgx.Conn) (int, error) {
 // appliedVersions tolerates the pre-schema case: 0001 creates
 // schema_migrations, so a fresh database has neither the table nor rows —
 // but a database migrated by scripts/db.sh has both and must not re-run.
-func (r *Runner) appliedVersions(ctx context.Context, conn *pgx.Conn) (map[string]string, error) {
+func (r *Runner) appliedVersions(ctx context.Context, conn *caduceus.Conn) (map[string]string, error) {
 	out := map[string]string{}
 	rows, err := conn.Query(ctx, "SELECT version, checksum FROM schema_migrations")
 	if err != nil {

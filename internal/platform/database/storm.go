@@ -5,34 +5,36 @@ import (
 	"encoding/hex"
 	"fmt"
 
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
-	"github.com/gsoultan/storm/runtime/pgxdrv"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/gsoultan/caduceus"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
+	"github.com/gsoultan/storm/v2/runtime/caduceusdrv"
 )
 
 // Executor adapts the ambient connection to storm's executor port.
 //
-// Conn has exactly two producers — the ambient transaction or the pool — and
-// both concrete types already satisfy storm's pgx adapter, so there is no
-// anubis-side Rows shim and a transactional call stays transactional for free.
+// Conn has exactly two producers — the ambient transaction or the pool. A
+// transaction and a pinned connection go straight onto storm's caduceus
+// adapter; the pool goes through poolExecutor, which borrows one connection
+// per statement. A transactional call stays transactional for free.
 //
 // It lives here rather than in each context's adapter because it is plumbing,
 // not policy: nine copies of this switch is nine places for one of them to
 // keep an older branch when database.Conn grows a third producer.
 func Executor(c Querier) runtime.Executor {
 	switch t := c.(type) {
-	case pgx.Tx:
-		return pgxdrv.Tx{T: t}
-	case *pgxpool.Pool:
-		return pgxdrv.Pool{P: t}
-	case *pgxpool.Conn:
+	case *caduceus.Tx:
+		return caduceusdrv.Tx{T: t}
+	case *caduceus.Pool:
+		return poolExecutor{p: t}
+	case *caduceus.PoolConn:
 		// One pinned connection. Session state — an advisory lock — lives on
 		// the connection that created it, so it cannot go through the pool:
 		// releasing through the pool releases on whichever connection came
 		// back next, which releases nothing.
-		return pgxdrv.Conn{C: t}
+		return caduceusdrv.Conn{C: t.Conn}
+	case *caduceus.Conn:
+		return caduceusdrv.Conn{C: t}
 	default:
 		// Unreachable while Conn keeps its two branches. Failing closed per
 		// call rather than panicking means a future refactor of Conn degrades

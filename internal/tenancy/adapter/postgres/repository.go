@@ -7,7 +7,7 @@ import (
 	// the blank import is what makes the rquery declarations executable.
 	"github.com/gsoultan/anubis/internal/platform/database"
 	_ "github.com/gsoultan/anubis/internal/tenancy/adapter/postgres/rgen"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // Repository implements the tenancy context's ports over storm. It owns no

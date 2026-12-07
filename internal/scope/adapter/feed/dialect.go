@@ -122,9 +122,10 @@ func PostgresDialect(driver string) *Dialect {
 	}
 }
 
-// MySQLDialect reads from MySQL or MariaDB. Its driver does not take a URL,
-// so the operator's mysql://user:pass@host:3306/db becomes the driver's own
-// user:pass@tcp(host:3306)/db — the operator should not have to know that.
+// MySQLDialect reads from MySQL or MariaDB. The operator's
+// mysql://user:pass@host:3306/db becomes user:pass@tcp(host:3306)/db, the
+// go-sql-driver form, which caduceus's MySQL driver reads as well as the URL;
+// keeping it means a driver registered under another name keeps working.
 func MySQLDialect(driver string) *Dialect {
 	return &Dialect{
 		Driver:            driver,

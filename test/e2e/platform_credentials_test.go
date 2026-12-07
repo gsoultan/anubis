@@ -6,6 +6,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	_ "github.com/gsoultan/caduceus/stdlib" // database/sql driver "caduceus"
 	"net/http"
 	"os"
 	"testing"
@@ -220,7 +221,7 @@ func newOperatorWithRole(t *testing.T, password, role string) string {
 	// keeping: without this every run left its operators behind, 63 of them
 	// in the dev database by 2026-09-26. Assignments and keys cascade.
 	t.Cleanup(func() {
-		db, err := sql.Open("pgx", os.Getenv("ANUBIS_DB_URL"))
+		db, err := sql.Open("caduceus", os.Getenv("ANUBIS_DB_URL"))
 		if err != nil {
 			t.Errorf("operator %s not removed: %v", username, err)
 			return

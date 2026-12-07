@@ -16,7 +16,7 @@
 // internal/snapshot.Loader owns that transaction and asserts the isolation.
 package gaterquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // Queries is what cmd/stormgen validates and emits scanners for. Every
 // declaration in the package MUST be listed: an omitted one does not merely

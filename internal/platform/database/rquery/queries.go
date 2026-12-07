@@ -2,14 +2,14 @@
 //
 // Two statements, both advisory locks, and neither is a table read — there is
 // no model here and there never will be. They are SESSION-scoped, so they must
-// run on one pinned connection (database.Executor maps *pgxpool.Conn to
+// run on one pinned connection (database.Executor maps *caduceus.PoolConn to
 // storm's connection adapter for exactly this): pg_advisory_lock is held by
 // the connection that took it, and releasing through a pool releases on
 // whichever connection came back next, which releases nothing and leaks the
 // lock until that connection is recycled.
 package platformrquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // Queries is what cmd/stormgen validates and emits scanners for.
 func Queries() []storm.RawDecl {

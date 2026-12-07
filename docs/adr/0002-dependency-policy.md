@@ -55,9 +55,8 @@ The allowlist, and what each earns:
 | :--- | :--- | :--- |
 | `connectrpc.com/connect` | transport | RPC over HTTP, gRPC-compatible |
 | `github.com/go-kit/kit` | plumbing | endpoint and middleware composition |
-| `github.com/jackc/pgx/v5` | driver | Postgres wire protocol — the storage engine |
-| `github.com/go-sql-driver/mysql` | driver | a sync **source**, not storage; scope can be read from any engine |
-| `github.com/gsoultan/storm` | codegen | query generation on the authz hot path |
+| `github.com/gsoultan/caduceus` | driver | every database driver: the Postgres wire protocol (the storage engine), and the `database/sql` drivers a sync **source** reads through (scope can be read from any engine) |
+| `github.com/gsoultan/storm/v2` | codegen | query generation on the authz hot path |
 | `google.golang.org/protobuf` | runtime | generated code needs its runtime |
 
 None is on a security-critical path. Adding a seventh means editing the
@@ -136,3 +135,27 @@ What bounds it:
 
 When the last imported hash has either been replaced or expired, the package
 and the exemption can go, and this amendment with them.
+
+## Amendment 2026-12-07 — caduceus is the only database driver
+
+Anubis talked to its databases through three drivers from three vendors:
+`github.com/jackc/pgx/v5` for its own Postgres, pgx's `database/sql` driver
+for a Postgres sync source, and `github.com/go-sql-driver/mysql` for a MySQL
+or MariaDB one. storm v2 moved its Postgres adapter onto caduceus, which
+speaks the Postgres and MySQL protocols itself, with the standard library
+only, and ships a `database/sql` driver for each.
+
+So both vendor drivers leave the allowlist, and `github.com/gsoultan/caduceus`
+takes their place:
+
+| Was | Now |
+| :--- | :--- |
+| `pgxpool.Pool`, `pgx.Tx`, `pgx.Conn` | `caduceus.Pool`, `caduceus.Tx`, `caduceus.Conn`, opened by `database.NewPool` and `database.Connect` with the result formats storm's scanners read |
+| storm's `pgxdrv` adapters | `caduceusdrv.Tx` and `caduceusdrv.Conn`; the pool goes through `database.poolExecutor`, one borrowed connection per statement |
+| `database/sql` driver `pgx` | `caduceus` (`github.com/gsoultan/caduceus/stdlib`) |
+| `database/sql` driver `mysql` | `caduceus-mysql` (`github.com/gsoultan/caduceus/mysql/stdlib`), which reads the same `user:pass@tcp(host)/db` DSN |
+
+`scripts/check/deps.sh` now also fails when the module graph, indirect
+requirements included, holds any of the database drivers Go programs usually
+reach for. A driver that arrives through some other module's requirements is
+still a driver.

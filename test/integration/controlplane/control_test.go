@@ -16,6 +16,7 @@ package controlplane
 import (
 	"context"
 	"fmt"
+	"github.com/gsoultan/caduceus"
 	"os"
 	"testing"
 	"time"
@@ -23,17 +24,16 @@ import (
 	controlpg "github.com/gsoultan/anubis/internal/control/adapter/postgres"
 	controldomain "github.com/gsoultan/anubis/internal/control/domain"
 	"github.com/gsoultan/anubis/internal/platform/database"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var pool *pgxpool.Pool
+var pool *caduceus.Pool
 
 func TestMain(m *testing.M) {
 	dsn := os.Getenv("ANUBIS_DB_URL")
 	if dsn == "" {
 		os.Exit(0) // nothing to test against; the e2e job sets this
 	}
-	p, err := pgxpool.New(context.Background(), dsn)
+	p, err := database.NewPool(context.Background(), dsn)
 	if err != nil {
 		panic(err)
 	}

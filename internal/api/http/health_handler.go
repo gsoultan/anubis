@@ -3,10 +3,9 @@ package apihttp
 import (
 	"context"
 	"errors"
+	"github.com/gsoultan/caduceus"
 	"net/http"
 	"time"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/gsoultan/anubis/internal/platform/crypto/keyring"
 )
@@ -23,12 +22,12 @@ type SnapshotProbe interface {
 // usable). Kubernetes treats them differently on purpose: a failing readyz
 // removes the instance from the load balancer, a failing healthz restarts it.
 type HealthHandler struct {
-	pool  *pgxpool.Pool
+	pool  *caduceus.Pool
 	ring  *keyring.Manager
 	snaps SnapshotProbe
 }
 
-func NewHealthHandler(pool *pgxpool.Pool, ring *keyring.Manager) *HealthHandler {
+func NewHealthHandler(pool *caduceus.Pool, ring *keyring.Manager) *HealthHandler {
 	return &HealthHandler{pool: pool, ring: ring}
 }
 

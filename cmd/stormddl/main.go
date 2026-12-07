@@ -13,15 +13,15 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"github.com/gsoultan/anubis/internal/platform/database"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
 
 	platformschema "github.com/gsoultan/anubis/internal/platform/schema"
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/migrate"
-	"github.com/jackc/pgx/v5"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/migrate"
 )
 
 func main() {
@@ -43,7 +43,7 @@ func main() {
 	}
 
 	ctx := context.Background()
-	conn, err := pgx.Connect(ctx, *dsn)
+	conn, err := database.Connect(ctx, *dsn)
 	if err != nil {
 		fail("connect: %v", err)
 	}

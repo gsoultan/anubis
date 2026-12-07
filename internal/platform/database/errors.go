@@ -3,22 +3,22 @@ package database
 import (
 	"errors"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/gsoultan/caduceus"
+	"github.com/gsoultan/caduceus/wire"
 
 	"github.com/gsoultan/anubis/internal/shared/apperr"
 )
 
-// MapErr translates driver errors into the domain vocabulary so no pgx error
+// MapErr translates driver errors into the domain vocabulary so no driver error
 // text ever leaks to callers.
 func MapErr(err error) error {
 	if err == nil {
 		return nil
 	}
-	if errors.Is(err, pgx.ErrNoRows) {
+	if errors.Is(err, caduceus.ErrNoRows) {
 		return apperr.ErrNotFound
 	}
-	var pgErr *pgconn.PgError
+	var pgErr *wire.Error
 	if errors.As(err, &pgErr) {
 		switch pgErr.Code {
 		case "23505":
@@ -45,7 +45,7 @@ func MapErr(err error) error {
 // message, and its detail carries the row.
 func MapErrSaying(err error) error {
 	mapped := MapErr(err)
-	var pgErr *pgconn.PgError
+	var pgErr *wire.Error
 	if !errors.As(err, &pgErr) || pgErr.ConstraintName != "" {
 		return mapped
 	}

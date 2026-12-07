@@ -15,6 +15,7 @@ package tenancyconfig
 import (
 	"context"
 	"fmt"
+	"github.com/gsoultan/caduceus"
 	"os"
 	"testing"
 	"time"
@@ -22,11 +23,10 @@ import (
 	"github.com/gsoultan/anubis/internal/platform/database"
 	tenancypg "github.com/gsoultan/anubis/internal/tenancy/adapter/postgres"
 	tenancydomain "github.com/gsoultan/anubis/internal/tenancy/domain"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 var (
-	pool   *pgxpool.Pool
+	pool   *caduceus.Pool
 	tenant string
 )
 
@@ -35,7 +35,7 @@ func TestMain(m *testing.M) {
 	if dsn == "" {
 		os.Exit(0)
 	}
-	p, err := pgxpool.New(context.Background(), dsn)
+	p, err := database.NewPool(context.Background(), dsn)
 	if err != nil {
 		panic(err)
 	}

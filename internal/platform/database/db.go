@@ -7,9 +7,7 @@ package database
 import (
 	"context"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/gsoultan/caduceus"
 
 	"github.com/gsoultan/anubis/internal/shared/apperr"
 )
@@ -18,21 +16,21 @@ import (
 // satisfy it, which is how WithinTx stays invisible to callers. Executor (see
 // storm.go) adapts whichever one this returns onto storm's port.
 type Querier interface {
-	Exec(context.Context, string, ...interface{}) (pgconn.CommandTag, error)
-	Query(context.Context, string, ...interface{}) (pgx.Rows, error)
-	QueryRow(context.Context, string, ...interface{}) pgx.Row
+	Exec(context.Context, string, ...any) (caduceus.CommandTag, error)
+	Query(context.Context, string, ...any) (*caduceus.Rows, error)
+	QueryRow(context.Context, string, ...any) *caduceus.Row
 }
 
 // DB owns the pool and the ambient-transaction convention.
 type DB struct {
-	pool *pgxpool.Pool
+	pool *caduceus.Pool
 }
 
-func New(pool *pgxpool.Pool) *DB { return &DB{pool: pool} }
+func New(pool *caduceus.Pool) *DB { return &DB{pool: pool} }
 
 // Pool exposes the raw pool for the few callers that need their own
 // transaction options (the snapshot loader's REPEATABLE READ).
-func (d *DB) Pool() *pgxpool.Pool { return d.pool }
+func (d *DB) Pool() *caduceus.Pool { return d.pool }
 
 // txKey carries an open transaction through context so every repository
 // method transparently joins WithinTx.
@@ -40,7 +38,7 @@ type txKey struct{}
 
 // WithinTx implements txm.TxManager.
 func (d *DB) WithinTx(ctx context.Context, fn func(ctx context.Context) error) error {
-	if _, ok := ctx.Value(txKey{}).(pgx.Tx); ok {
+	if _, ok := ctx.Value(txKey{}).(*caduceus.Tx); ok {
 		return fn(ctx) // nested WithinTx joins the outer transaction
 	}
 	tx, err := d.pool.Begin(ctx)
@@ -60,7 +58,7 @@ func (d *DB) WithinTx(ctx context.Context, fn func(ctx context.Context) error) e
 
 // Conn returns the ambient transaction when one is open, else the pool.
 func (d *DB) Conn(ctx context.Context) Querier {
-	if tx, ok := ctx.Value(txKey{}).(pgx.Tx); ok {
+	if tx, ok := ctx.Value(txKey{}).(*caduceus.Tx); ok {
 		return tx
 	}
 	return d.pool

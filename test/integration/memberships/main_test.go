@@ -11,13 +11,13 @@ package memberships
 import (
 	"context"
 	"errors"
+	"github.com/gsoultan/anubis/internal/platform/database"
+	"github.com/gsoultan/caduceus"
 	"os"
 	"testing"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var pool *pgxpool.Pool
+var pool *caduceus.Pool
 
 var errRollback = errors.New("deliberate rollback")
 
@@ -26,7 +26,7 @@ func TestMain(m *testing.M) {
 	if dsn == "" {
 		os.Exit(0) // nothing to test against; the e2e job sets this
 	}
-	p, err := pgxpool.New(context.Background(), dsn)
+	p, err := database.NewPool(context.Background(), dsn)
 	if err != nil {
 		panic(err)
 	}

@@ -7,7 +7,7 @@ import (
 	// The generated package's init registers this context's raw-row scanners;
 	// the blank import is what makes the rquery declarations executable.
 	_ "github.com/gsoultan/anubis/internal/scope/adapter/postgres/rgen"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // Repository implements the scope context's ports over storm. It owns no

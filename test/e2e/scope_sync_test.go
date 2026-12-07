@@ -7,12 +7,11 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	_ "github.com/gsoultan/caduceus/mysql/stdlib" // database/sql driver "caduceus-mysql"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
-
-	_ "github.com/go-sql-driver/mysql"
 	"testing"
 	"time"
 
@@ -409,7 +408,7 @@ func seedMySQL(t *testing.T, dsn string) string {
 		t.Fatalf("ANUBIS_TEST_MYSQL_DSN is not a URL: %v", err)
 	}
 	driverDSN := u.User.String() + "@tcp(" + u.Host + ")" + u.Path
-	db, err := sql.Open("mysql", driverDSN)
+	db, err := sql.Open("caduceus-mysql", driverDSN)
 	if err != nil {
 		t.Fatalf("open mysql: %v", err)
 	}

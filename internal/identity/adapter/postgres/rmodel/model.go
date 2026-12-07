@@ -20,7 +20,7 @@ package identityrmodel
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
+	"github.com/gsoultan/storm/v2"
 )
 
 // Credential is public.credentials: one way an identity proves itself.

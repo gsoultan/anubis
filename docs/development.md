@@ -225,7 +225,7 @@ internal/
   usecase/      Login · Refresh · Logout · Authorize · SwitchScope · GateCheck
   port/         interfaces the domain needs (repos, clock, rand, notifier)
   adapter/
-    postgres/   pgx. The ONLY place SQL exists.
+    postgres/   caduceus, through storm. The ONLY place SQL exists.
     cache/      redis: rate limits, single-use nonces
     httpapi/    net/http ServeMux
     grpcapi/

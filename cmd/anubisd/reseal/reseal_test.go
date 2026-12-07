@@ -5,6 +5,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"fmt"
+	"github.com/gsoultan/caduceus"
 	"os"
 	"testing"
 	"time"
@@ -15,7 +16,6 @@ import (
 	identitypg "github.com/gsoultan/anubis/internal/identity/adapter/postgres"
 	"github.com/gsoultan/anubis/internal/platform/crypto/keyring"
 	"github.com/gsoultan/anubis/internal/platform/database"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Rewrapping under the wrong additional authenticated data produces
@@ -33,7 +33,7 @@ func TestResealKeepsEverySecretReadable(t *testing.T) {
 		t.Skip("ANUBIS_DB_URL not set")
 	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
+	pool, err := database.NewPool(ctx, dsn)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -241,7 +241,7 @@ func randomKey(t *testing.T) []byte {
 	return k
 }
 
-func seedIdentity(t *testing.T, pool *pgxpool.Pool, n int64) (tenantID, identityID string) {
+func seedIdentity(t *testing.T, pool *caduceus.Pool, n int64) (tenantID, identityID string) {
 	t.Helper()
 	ctx := context.Background()
 	slug := fmt.Sprintf("zzrs%d", n%1_000_000_000)

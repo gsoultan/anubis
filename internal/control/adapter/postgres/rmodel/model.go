@@ -23,7 +23,7 @@ package controlrmodel
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
+	"github.com/gsoultan/storm/v2"
 )
 
 // PlatformUser is public.platform_users: an operator of the control plane.

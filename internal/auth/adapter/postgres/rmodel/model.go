@@ -22,7 +22,7 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/gsoultan/storm"
+	"github.com/gsoultan/storm/v2"
 )
 
 // Session is public.sessions: one sign-in, alive until it expires or is

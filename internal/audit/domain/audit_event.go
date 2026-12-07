@@ -2,7 +2,7 @@
 // records that cross them. Conventions: one type per file; no interface wider
 // than 15 methods — wider capabilities compose by embedding (catalog_store.go,
 // store.go). Usecases depend on THIS package; internal/adapter/postgres
-// implements it. Neither proto nor pgx types appear here.
+// implements it. Neither proto nor driver types appear here.
 package auditdomain
 
 // AuditEvent is one hash-chained audit record. Detail is snapshotted decision

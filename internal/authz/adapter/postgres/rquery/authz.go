@@ -3,8 +3,8 @@ package authzrquery
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // AuthorizeRow carries the engine's one-bit answer.

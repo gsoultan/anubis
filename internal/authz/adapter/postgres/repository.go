@@ -4,7 +4,7 @@ import (
 	"context"
 	_ "github.com/gsoultan/anubis/internal/authz/adapter/postgres/rgen"
 	"github.com/gsoultan/anubis/internal/platform/database"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // Repository implements the authz context's ports over storm: generated

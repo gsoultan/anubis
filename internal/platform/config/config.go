@@ -45,7 +45,7 @@ type Config struct {
 
 	// --- runtime limits -----------------------------------------------------
 
-	// MaxConns caps the pgx pool (ANUBIS_DB_MAX_CONNS, default 4x GOMAXPROCS).
+	// MaxConns caps the database pool (ANUBIS_DB_MAX_CONNS, default 4x GOMAXPROCS).
 	// Sized to the DATABASE's capacity, not the app's ambition: past the
 	// server's core count more connections make everything slower.
 	MaxConns int32

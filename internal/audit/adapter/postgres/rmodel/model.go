@@ -11,7 +11,7 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/gsoultan/storm"
+	"github.com/gsoultan/storm/v2"
 )
 
 // AuditLog is public.audit_log, the append-only hash chain.

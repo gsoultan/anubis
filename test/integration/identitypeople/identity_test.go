@@ -11,6 +11,7 @@ package identitypeople
 import (
 	"context"
 	"fmt"
+	"github.com/gsoultan/caduceus"
 	"os"
 	"testing"
 	"time"
@@ -19,11 +20,10 @@ import (
 	identitydomain "github.com/gsoultan/anubis/internal/identity/domain"
 	credentialdomain "github.com/gsoultan/anubis/internal/identity/domain/credential"
 	"github.com/gsoultan/anubis/internal/platform/database"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 var (
-	pool    *pgxpool.Pool
+	pool    *caduceus.Pool
 	tenant  string
 	other   string
 	realmID string
@@ -34,7 +34,7 @@ func TestMain(m *testing.M) {
 	if dsn == "" {
 		os.Exit(0)
 	}
-	p, err := pgxpool.New(context.Background(), dsn)
+	p, err := database.NewPool(context.Background(), dsn)
 	if err != nil {
 		panic(err)
 	}

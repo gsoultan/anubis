@@ -174,7 +174,7 @@ move is a wrong ANSWER rather than a slow one.
 
 platform has no models at all: two advisory locks, which belong to no table.
 They are SESSION-scoped, so they run on one pinned connection —
-`database.Executor` maps `*pgxpool.Conn` onto storm's connection adapter, added
+`database.Executor` maps `*caduceus.PoolConn` (until 2026-12, `*pgxpool.Conn`) onto storm's connection adapter, added
 upstream in v0.15.0 for exactly this. Released through the pool, the lock would
 be released on whichever connection came back next, which releases nothing.
 

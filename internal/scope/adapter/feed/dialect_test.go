@@ -12,8 +12,8 @@ import (
 func testDialects(t *testing.T) {
 	t.Helper()
 	dialects = map[string]*Dialect{}
-	RegisterDialect("postgres", PostgresDialect("pgx"))
-	RegisterDialect("mysql", MySQLDialect("mysql"))
+	RegisterDialect("postgres", PostgresDialect("caduceus"))
+	RegisterDialect("mysql", MySQLDialect("caduceus-mysql"))
 	RegisterDialect("sqlserver", SQLServerDialect("sqlserver"))
 }
 

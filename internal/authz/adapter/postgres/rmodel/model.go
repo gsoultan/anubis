@@ -10,7 +10,7 @@ package authzrmodel
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
+	"github.com/gsoultan/storm/v2"
 )
 
 // Role is public.roles. The id default is uuidv7() in the migration; storm's

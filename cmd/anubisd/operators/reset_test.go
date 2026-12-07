@@ -3,6 +3,7 @@ package operators
 import (
 	"context"
 	"fmt"
+	"github.com/gsoultan/anubis/internal/platform/database"
 	"io"
 	"log/slog"
 	"os"
@@ -10,7 +11,6 @@ import (
 	"time"
 
 	"github.com/gsoultan/anubis/internal/platform/crypto/kdf"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func quiet() *slog.Logger { return slog.New(slog.NewTextHandler(io.Discard, nil)) }
@@ -25,7 +25,7 @@ func TestResetPasswordLetsALockedOutOperatorBackIn(t *testing.T) {
 		t.Skip("ANUBIS_DB_URL not set")
 	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
+	pool, err := database.NewPool(ctx, dsn)
 	if err != nil {
 		t.Fatalf("connect: %v", err)
 	}

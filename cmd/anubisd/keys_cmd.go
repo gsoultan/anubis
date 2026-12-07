@@ -14,7 +14,6 @@ import (
 	"github.com/gsoultan/anubis/internal/platform/config"
 	"github.com/gsoultan/anubis/internal/platform/crypto/keyring"
 	"github.com/gsoultan/anubis/internal/platform/database"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // keys init|list|prepare|promote|reseal — the pending -> active -> retiring
@@ -36,7 +35,7 @@ func runKeys(ctx context.Context, logger *slog.Logger, args []string) error {
 	if err != nil {
 		return err
 	}
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+	pool, err := database.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}

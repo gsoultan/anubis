@@ -37,8 +37,8 @@ import (
 	scopermquery "github.com/gsoultan/anubis/internal/scope/adapter/postgres/rquery"
 	tenancyrmodel "github.com/gsoultan/anubis/internal/tenancy/adapter/postgres/rmodel"
 	tenancyrquery "github.com/gsoultan/anubis/internal/tenancy/adapter/postgres/rquery"
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/tool"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/tool"
 )
 
 // declarations is one bounded context's model and raw-query surface.

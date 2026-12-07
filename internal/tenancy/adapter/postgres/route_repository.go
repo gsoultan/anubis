@@ -7,7 +7,7 @@ import (
 	"github.com/gsoultan/anubis/internal/tenancy/adapter/postgres/rgen/routepolicy"
 	tenancyrquery "github.com/gsoultan/anubis/internal/tenancy/adapter/postgres/rquery"
 	tenancydomain "github.com/gsoultan/anubis/internal/tenancy/domain"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 func (s *Repository) ListRoutePolicies(ctx context.Context, applicationID string) ([]tenancydomain.RoutePolicyRecord, error) {

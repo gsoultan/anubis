@@ -1,6 +1,6 @@
 package auditrquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // DoneRow carries the result of a void-returning call.
 //

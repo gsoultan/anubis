@@ -36,7 +36,7 @@ plane, forward-auth gate from a REPEATABLE READ snapshot. See
 
 - **Cryptographic primitives** — never hand-rolled, always the Go standard library
 - **Protocol and format layers** — hand-written (PASETO, TOTP, session handling)
-- **Infrastructure drivers** — accepted as exceptions (`pgx`, Redis client)
+- **Infrastructure drivers** — accepted as exceptions (`caduceus`, Redis client)
 
 Go 1.26's standard library makes this genuinely achievable. Anubis has
 **zero third-party cryptography**.

@@ -14,9 +14,10 @@ cd "$(dirname "$0")/../.."
 # Every third-party module the tree may require directly, and why it earns it.
 #   connectrpc.com/connect      transport (RPC over HTTP, gRPC-compatible)
 #   github.com/go-kit/kit       endpoint/middleware plumbing
-#   github.com/gsoultan/storm   query codegen used by the authz hot path
-#   github.com/jackc/pgx/v5     Postgres driver — the storage engine
-#   github.com/go-sql-driver/mysql   a sync SOURCE driver (ADR: any engine)
+#   github.com/gsoultan/storm/v2  query codegen used by the authz hot path
+#   github.com/gsoultan/caduceus  every database driver: Postgres (the storage
+#                               engine) and the database/sql drivers a sync
+#                               SOURCE reads through (ADR: any engine)
 #   google.golang.org/protobuf  generated-code runtime
 #   golang.org/x/crypto         bcrypt ONLY, verify-only, from the one package
 #                               internal/platform/crypto/legacyhash — imported
@@ -24,9 +25,8 @@ cd "$(dirname "$0")/../.."
 #                               (ADR-0002 amendment, 2026-10-26)
 ALLOWED='connectrpc.com/connect
 github.com/go-kit/kit
-github.com/gsoultan/storm
-github.com/jackc/pgx/v5
-github.com/go-sql-driver/mysql
+github.com/gsoultan/storm/v2
+github.com/gsoultan/caduceus
 google.golang.org/protobuf
 golang.org/x/crypto'
 
@@ -72,6 +72,20 @@ if [ -n "$crypto_hits" ]; then
   fail=1
 fi
 
+# caduceus is the only database driver (ADR-0002 amendment 2026-12-07). The
+# allowlist above judges direct requirements; a driver can also arrive
+# indirectly, through a module that brings its own, so the whole build graph
+# is checked against the drivers Go programs usually reach for.
+for mod in . pkg/anubis; do
+  drivers="$(cd "$mod" && go list -m all 2>/dev/null | awk '{print $1}' | grep -E \
+    '^(github\.com/jackc/pgx|github\.com/lib/pq|github\.com/go-sql-driver/|github\.com/mattn/go-sqlite3|modernc\.org/sqlite|github\.com/(denisenkom|microsoft)/go-mssqldb|github\.com/sijms/go-ora|github\.com/ClickHouse/clickhouse-go|go\.mongodb\.org/mongo-driver|github\.com/redis/go-redis|github\.com/go-redis/redis|github\.com/gocql/gocql)' || true)"
+  if [ -n "$drivers" ]; then
+    echo "FAIL: $mod builds with a database driver other than caduceus:" >&2
+    echo "$drivers" >&2
+    fail=1
+  fi
+done
+
 # An untidy go.mod misreports the dependency list this script just checked.
 for mod in . pkg/anubis; do
   if ! (cd "$mod" && go mod tidy -diff >/dev/null 2>&1); then
@@ -82,4 +96,4 @@ for mod in . pkg/anubis; do
 done
 
 [ "$fail" -eq 0 ] || exit 1
-echo "ok: dependencies are on the ADR-0002 allowlist, crypto is stdlib, go.mod is tidy"
+echo "ok: dependencies are on the ADR-0002 allowlist, caduceus is the only database driver, crypto is stdlib, go.mod is tidy"
