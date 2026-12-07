@@ -3,7 +3,7 @@ package auditrquery
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
+	"github.com/gsoultan/storm/v2"
 )
 
 // DecisionCountsRow is the allow/deny split over a window.

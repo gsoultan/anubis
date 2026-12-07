@@ -2,9 +2,8 @@ package main
 
 import (
 	"context"
+	"github.com/gsoultan/anubis/internal/platform/database"
 	"log/slog"
-
-	"github.com/jackc/pgx/v5"
 
 	"github.com/gsoultan/anubis/internal/platform/config"
 	"github.com/gsoultan/anubis/internal/platform/migrate"
@@ -16,7 +15,7 @@ func runMigrate(ctx context.Context, logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	conn, err := pgx.Connect(ctx, cfg.DatabaseURL)
+	conn, err := database.Connect(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}
@@ -38,7 +37,7 @@ func runBaseline(ctx context.Context, logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	conn, err := pgx.Connect(ctx, cfg.DatabaseURL)
+	conn, err := database.Connect(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}

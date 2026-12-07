@@ -15,7 +15,7 @@ func TestFindsCleanupsThatCannotRun(t *testing.T) {
 			// reset_test.go as it was: every run left its operator behind.
 			name: "deferred close before a cleanup that needs the pool",
 			body: `
-	pool, err := pgxpool.New(ctx, dsn)
+	pool, err := database.NewPool(ctx, dsn)
 	defer pool.Close()
 	t.Cleanup(func() {
 		_, _ = pool.Exec(ctx, q, id)
@@ -25,7 +25,7 @@ func TestFindsCleanupsThatCannotRun(t *testing.T) {
 		{
 			name: "close registered first, failure reported",
 			body: `
-	pool, err := pgxpool.New(ctx, dsn)
+	pool, err := database.NewPool(ctx, dsn)
 	t.Cleanup(pool.Close)
 	t.Cleanup(func() {
 		if _, err := pool.Exec(ctx, q, id); err != nil {
@@ -44,7 +44,7 @@ func TestFindsCleanupsThatCannotRun(t *testing.T) {
 		{
 			name: "sql.Open is a pool as well",
 			body: `
-	db, err := sql.Open("pgx", dsn)
+	db, err := sql.Open("caduceus", dsn)
 	defer db.Close()`,
 			want: []string{"defer db.Close()"},
 		},
@@ -53,7 +53,7 @@ func TestFindsCleanupsThatCannotRun(t *testing.T) {
 			name: "a defer inside a cleanup closure is fine",
 			body: `
 	t.Cleanup(func() {
-		db, err := sql.Open("pgx", dsn)
+		db, err := sql.Open("caduceus", dsn)
 		if err != nil {
 			return
 		}
@@ -67,7 +67,7 @@ func TestFindsCleanupsThatCannotRun(t *testing.T) {
 			name: "a subtest closure has the same bug as a test",
 			body: `
 	t.Run("sub", func(t *testing.T) {
-		pool, err := pgxpool.New(ctx, dsn)
+		pool, err := database.NewPool(ctx, dsn)
 		defer pool.Close()
 	})`,
 			want: []string{"defer pool.Close()"},

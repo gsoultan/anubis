@@ -1,6 +1,6 @@
 package identityrquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // WithdrawConsent stamps the row it withdraws. Guarded on withdrawn_at, so the
 // row count distinguishes "I withdrew it" from "it already was".

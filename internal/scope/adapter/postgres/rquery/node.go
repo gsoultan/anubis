@@ -1,8 +1,8 @@
 package scopermquery
 
 import (
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // NodeRow is one scope node with the count the expand affordance is drawn

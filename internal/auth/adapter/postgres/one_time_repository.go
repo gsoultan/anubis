@@ -7,7 +7,7 @@ import (
 	"github.com/gsoultan/anubis/internal/auth/adapter/postgres/rgen/onetimetoken"
 	authrquery "github.com/gsoultan/anubis/internal/auth/adapter/postgres/rquery"
 	"github.com/gsoultan/anubis/internal/platform/database"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 func (s *Repository) CreateOneTime(ctx context.Context, tenantID, kind string, hash []byte, payload []byte, expiresAt time.Time) (string, error) {

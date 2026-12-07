@@ -1,8 +1,8 @@
 package identityrquery
 
 import (
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // ShreddedRow answers whether the key was still recoverable when asked.

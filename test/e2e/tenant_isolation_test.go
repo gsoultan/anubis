@@ -6,13 +6,13 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	_ "github.com/gsoultan/caduceus/stdlib" // database/sql driver "caduceus"
 	"net/http"
 	"os"
 	"testing"
 	"time"
 
 	"connectrpc.com/connect"
-	_ "github.com/jackc/pgx/v5/stdlib"
 
 	anubisv1 "github.com/gsoultan/anubis/gen/go/anubis/v1"
 	"github.com/gsoultan/anubis/gen/go/anubis/v1/anubisv1connect"
@@ -538,7 +538,7 @@ func isolationFixture(t *testing.T) (*sql.DB, context.Context, string) {
 	if dbURL == "" {
 		t.Skip("ANUBIS_DB_URL not set")
 	}
-	db, err := sql.Open("pgx", dbURL)
+	db, err := sql.Open("caduceus", dbURL)
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}

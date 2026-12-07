@@ -13,7 +13,6 @@ import (
 	"github.com/gsoultan/anubis/internal/platform/crypto/secret"
 	"github.com/gsoultan/anubis/internal/platform/database"
 	"github.com/gsoultan/anubis/internal/shared/jsonx"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Run is `anubisd operators reset-password <username>` — the way
@@ -40,7 +39,7 @@ func Run(ctx context.Context, logger *slog.Logger, args []string) error {
 	if err != nil {
 		return err
 	}
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+	pool, err := database.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}

@@ -3,8 +3,8 @@ package authzrquery
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // PermissionRow is one catalog permission, interval rendered as text the way

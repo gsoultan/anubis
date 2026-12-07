@@ -1,6 +1,6 @@
 package authrquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // The rotation is three statements and an order: promote the pending key,
 // demote the active one, retire the demoted one when the last token it signed

@@ -6,9 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
-
 	apihttp "github.com/gsoultan/anubis/internal/api/http"
 	controlpg "github.com/gsoultan/anubis/internal/control/adapter/postgres"
 	controlapp "github.com/gsoultan/anubis/internal/control/app"
@@ -73,7 +70,7 @@ func (i *installer) fileConfig(in apihttp.SetupRequest) *config.FileConfig {
 }
 
 func (i *installer) TestConnection(ctx context.Context, in apihttp.SetupRequest) error {
-	conn, err := pgx.Connect(ctx, i.fileConfig(in).DatabaseURL())
+	conn, err := database.Connect(ctx, i.fileConfig(in).DatabaseURL())
 	if err != nil {
 		return err
 	}
@@ -91,7 +88,7 @@ func (i *installer) Install(ctx context.Context, in apihttp.SetupRequest) error 
 	fc := i.fileConfig(in)
 	dsn := fc.DatabaseURL()
 
-	conn, err := pgx.Connect(ctx, dsn)
+	conn, err := database.Connect(ctx, dsn)
 	if err != nil {
 		return fmt.Errorf("connect: %w", err)
 	}
@@ -106,7 +103,7 @@ func (i *installer) Install(ctx context.Context, in apihttp.SetupRequest) error 
 	}
 	conn.Close(context.WithoutCancel(ctx))
 
-	pool, err := pgxpool.New(ctx, dsn)
+	pool, err := database.NewPool(ctx, dsn)
 	if err != nil {
 		return err
 	}

@@ -7,7 +7,7 @@ import (
 	"github.com/gsoultan/anubis/internal/tenancy/adapter/postgres/rgen/authpage"
 	tenancyrquery "github.com/gsoultan/anubis/internal/tenancy/adapter/postgres/rquery"
 	tenancydomain "github.com/gsoultan/anubis/internal/tenancy/domain"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 func (s *Repository) ListAuthPages(ctx context.Context, tenantID, kind string) ([]tenancydomain.AuthPage, error) {

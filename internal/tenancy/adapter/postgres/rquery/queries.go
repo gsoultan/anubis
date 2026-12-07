@@ -23,7 +23,7 @@
 //   - signin_pages, which is a VIEW over auth_pages. storm models tables.
 package tenancyrquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // Queries is what cmd/stormgen validates and emits scanners for. Every
 // declaration in the package MUST be listed: an omitted one does not merely

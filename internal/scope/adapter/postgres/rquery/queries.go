@@ -12,7 +12,7 @@
 // between them. What the model buys here is the reads that are genuinely reads.
 package scopermquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // Queries is what cmd/stormgen validates and emits scanners for. Every
 // declaration in the package MUST be listed: an omitted one does not merely

@@ -15,7 +15,7 @@ package platformschema
 // the body PostgreSQL actually stored, and the drop-then-create a trigger needs
 // so one somebody had disabled does not come back disabled.
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // routines returns every function, view and trigger, in dependency order:
 // functions first (a view may call one), then the view, then the triggers,

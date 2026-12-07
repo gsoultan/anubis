@@ -1,6 +1,6 @@
 package auditrquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // EnsureAuditPartitions creates the coming months' audit partitions.
 //

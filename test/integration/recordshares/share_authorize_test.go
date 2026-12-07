@@ -2,11 +2,10 @@ package recordshares
 
 import (
 	"context"
+	"github.com/gsoultan/caduceus"
 	"strconv"
 	"testing"
 	"time"
-
-	"github.com/jackc/pgx/v5"
 )
 
 /*
@@ -23,7 +22,7 @@ type world struct {
 	appID                           string
 }
 
-func buildWorld(t *testing.T, ctx context.Context, tx pgx.Tx) world {
+func buildWorld(t *testing.T, ctx context.Context, tx *caduceus.Tx) world {
 	t.Helper()
 	w := world{tenant: firstTenant(ctx, t)}
 	sfx := strconv.FormatInt(time.Now().UnixNano()%1_000_000_000, 36)
@@ -47,7 +46,7 @@ func buildWorld(t *testing.T, ctx context.Context, tx pgx.Tx) world {
 	return w
 }
 
-func (w world) allows(t *testing.T, ctx context.Context, tx pgx.Tx, identity, permission, targets string) bool {
+func (w world) allows(t *testing.T, ctx context.Context, tx *caduceus.Tx, identity, permission, targets string) bool {
 	t.Helper()
 	var ok bool
 	if err := tx.QueryRow(ctx, `SELECT authorize($1, $2, $3, $4::jsonb)`, identity, w.tenant, permission, targets).Scan(&ok); err != nil {
@@ -56,7 +55,7 @@ func (w world) allows(t *testing.T, ctx context.Context, tx pgx.Tx, identity, pe
 	return ok
 }
 
-func (w world) share(t *testing.T, ctx context.Context, tx pgx.Tx, record string, perms []string, until string) string {
+func (w world) share(t *testing.T, ctx context.Context, tx *caduceus.Tx, record string, perms []string, until string) string {
 	t.Helper()
 	var id string
 	if err := tx.QueryRow(ctx, `INSERT INTO record_shares (tenant_id, from_identity_id, to_identity_id, record, permission_keys, valid_until)
@@ -67,7 +66,7 @@ func (w world) share(t *testing.T, ctx context.Context, tx pgx.Tx, record string
 	return id
 }
 
-func inRolledBackTx(t *testing.T, fn func(ctx context.Context, tx pgx.Tx)) {
+func inRolledBackTx(t *testing.T, fn func(ctx context.Context, tx *caduceus.Tx)) {
 	t.Helper()
 	skipWithoutDB(t)
 	ctx := context.Background()
@@ -82,7 +81,7 @@ func inRolledBackTx(t *testing.T, fn func(ctx context.Context, tx pgx.Tx)) {
 // The whole contract in one table: a share says yes on its record, for its
 // permissions, to its recipient, while it lasts — and nowhere else.
 func TestAShareAllowsExactlyWhatItNames(t *testing.T) {
-	inRolledBackTx(t, func(ctx context.Context, tx pgx.Tx) {
+	inRolledBackTx(t, func(ctx context.Context, tx *caduceus.Tx) {
 		w := buildWorld(t, ctx, tx)
 		rec := `{"_record":"job_requisition/JR-0142"}`
 
@@ -111,7 +110,7 @@ func TestAShareAllowsExactlyWhatItNames(t *testing.T) {
 }
 
 func TestAShareEndsWhenRevokedOrLapsedOrTheRecipientIsDisabled(t *testing.T) {
-	inRolledBackTx(t, func(ctx context.Context, tx pgx.Tx) {
+	inRolledBackTx(t, func(ctx context.Context, tx *caduceus.Tx) {
 		w := buildWorld(t, ctx, tx)
 		rec := `{"_record":"job_requisition/JR-0142"}`
 		id := w.share(t, ctx, tx, "job_requisition/JR-0142", []string{w.perm}, "7 days")
@@ -141,7 +140,7 @@ func TestAShareEndsWhenRevokedOrLapsedOrTheRecipientIsDisabled(t *testing.T) {
 // A share that is made or ended must reach the snapshot: the catalog version
 // bumps, which is what the gate polls.
 func TestAShareBumpsTheCatalogVersion(t *testing.T) {
-	inRolledBackTx(t, func(ctx context.Context, tx pgx.Tx) {
+	inRolledBackTx(t, func(ctx context.Context, tx *caduceus.Tx) {
 		w := buildWorld(t, ctx, tx)
 		version := func() int64 {
 			var v int64
@@ -167,7 +166,7 @@ func TestAShareBumpsTheCatalogVersion(t *testing.T) {
 
 // authorize_explain names the share that let the call through.
 func TestExplainNamesTheShare(t *testing.T) {
-	inRolledBackTx(t, func(ctx context.Context, tx pgx.Tx) {
+	inRolledBackTx(t, func(ctx context.Context, tx *caduceus.Tx) {
 		w := buildWorld(t, ctx, tx)
 		id := w.share(t, ctx, tx, "job_requisition/JR-0142", []string{w.perm}, "7 days")
 		var allow bool

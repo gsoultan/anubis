@@ -9,7 +9,7 @@ import (
 	auditrquery "github.com/gsoultan/anubis/internal/audit/adapter/postgres/rquery"
 	auditdomain "github.com/gsoultan/anubis/internal/audit/domain"
 	"github.com/gsoultan/anubis/internal/platform/database"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // LockAuditChain serialises this tenant's chain appends for the rest of the

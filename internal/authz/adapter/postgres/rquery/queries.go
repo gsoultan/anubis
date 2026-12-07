@@ -12,7 +12,7 @@
 // that contract at the SQL boundary instead of scattering conversions.
 package authzrquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // Queries is what cmd/stormgen validates and emits scanners for. Every
 // declaration in the package MUST be listed, and an omitted one does not

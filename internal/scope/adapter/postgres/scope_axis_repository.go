@@ -8,7 +8,7 @@ import (
 	scopermquery "github.com/gsoultan/anubis/internal/scope/adapter/postgres/rquery"
 	scopedomain "github.com/gsoultan/anubis/internal/scope/domain"
 	"github.com/gsoultan/anubis/internal/shared/apperr"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // ListScopeAxes is one tenant's structures (0056).

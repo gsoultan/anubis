@@ -4,15 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/gsoultan/caduceus"
 	"log/slog"
 	"net/http"
 	"time"
 
 	"connectrpc.com/connect"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
-
-	"github.com/gsoultan/storm/runtime/pgxdrv"
 
 	"github.com/gsoultan/anubis/cmd/anubisd/install"
 	"github.com/gsoultan/anubis/gen/go/anubis/v1/anubisv1connect"
@@ -73,7 +70,7 @@ func runServe(ctx context.Context, logger *slog.Logger) error {
 	// container deployment sees now that the image defaults to prod, so it is
 	// worth one cheap query to say the useful thing instead.
 	if cfg.Env == "prod" {
-		conn, cerr := pgx.Connect(ctx, cfg.DatabaseURL)
+		conn, cerr := database.Connect(ctx, cfg.DatabaseURL)
 		if cerr != nil {
 			return cerr
 		}
@@ -93,7 +90,7 @@ func runServe(ctx context.Context, logger *slog.Logger) error {
 	// Dev convenience mirrors scripts/dev.sh expectations: schema is applied
 	// on boot. Production runs `anubisd migrate` as its own deploy step.
 	if cfg.Env != "prod" {
-		conn, cerr := pgx.Connect(ctx, cfg.DatabaseURL)
+		conn, cerr := database.Connect(ctx, cfg.DatabaseURL)
 		if cerr != nil {
 			return cerr
 		}
@@ -112,25 +109,23 @@ func runServe(ctx context.Context, logger *slog.Logger) error {
 
 	// Pool sized to the DATABASE's capacity, with server-side guards baked
 	// into the URL so no caller can forget them.
-	poolCfg, err := pgxpool.ParseConfig(cfg.PoolURL())
+	poolCfg, err := database.PoolConfig(cfg.PoolURL())
 	if err != nil {
 		return err
 	}
 	poolCfg.MaxConns = cfg.MaxConns
 	poolCfg.MinConns = 2
 	poolCfg.MaxConnLifetime = time.Hour
-	poolCfg.MaxConnLifetimeJitter = 5 * time.Minute // avoid synchronised reconnect storms
 	poolCfg.MaxConnIdleTime = 15 * time.Minute
 	poolCfg.HealthCheckPeriod = 30 * time.Second
 
-	// Built through storm's constructor, not pgxpool's: the authz context runs
-	// storm queries over this pool, and storm installs per-connection codecs
-	// (uuid[], Decimal, Interval) that a bare pgxpool has never heard of.
-	// Without them a uuid[] parameter takes pgx's generic path and a Decimal
-	// fails to encode at all — a trap that waits for the first context to use
-	// one. It also refuses an exec mode that would send every value as text,
-	// which storm's scanners decode as binary.
-	pool, err := pgxdrv.NewPoolConfig(ctx, poolCfg)
+	// Built through database.PoolConfig, not caduceus's parser alone: the
+	// contexts run storm queries over this pool, and storm's generated
+	// scanners decode each column in the format caduceusdrv.ResultFormat asks
+	// for. A connection opened without it returns text where a scanner reads
+	// binary. storm's own value types (Decimal, Interval, uuid[]) are bound by
+	// caduceusdrv's adapters, which every storm call goes through.
+	pool, err := caduceus.NewPoolConfig(ctx, poolCfg)
 	if err != nil {
 		return err
 	}

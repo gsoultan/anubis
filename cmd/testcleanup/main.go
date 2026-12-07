@@ -38,11 +38,13 @@ import (
 
 // opens names the calls whose result must not be closed with defer in a test.
 var opens = map[string]bool{
-	"pgxpool.New":           true,
-	"pgxpool.NewWithConfig": true,
-	"pgx.Connect":           true,
-	"pgx.ConnectConfig":     true,
-	"sql.Open":              true,
+	"database.NewPool":       true,
+	"database.Connect":       true,
+	"caduceus.NewPool":       true,
+	"caduceus.NewPoolConfig": true,
+	"caduceus.Connect":       true,
+	"caduceus.ConnectConfig": true,
+	"sql.Open":               true,
 }
 
 func main() {

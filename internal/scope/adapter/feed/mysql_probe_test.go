@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	_ "github.com/gsoultan/caduceus/mysql/stdlib" // database/sql driver "caduceus-mysql"
 	"net/url"
 	"os"
 	"testing"
@@ -11,7 +12,6 @@ import (
 	// The package under test links no driver — that is the point of the
 	// registry. A test that wants MySQL brings it, exactly as the
 	// composition root does.
-	_ "github.com/go-sql-driver/mysql"
 
 	scopedomain "github.com/gsoultan/anubis/internal/scope/domain"
 )
@@ -66,7 +66,7 @@ func seedCustomers(t *testing.T, dsn string) string {
 	if err != nil {
 		t.Fatalf("ANUBIS_TEST_MYSQL_DSN is not a URL: %v", err)
 	}
-	db, err := sql.Open("mysql", u.User.String()+"@tcp("+u.Host+")"+u.Path)
+	db, err := sql.Open("caduceus-mysql", u.User.String()+"@tcp("+u.Host+")"+u.Path)
 	if err != nil {
 		t.Fatalf("open mysql: %v", err)
 	}

@@ -1,6 +1,6 @@
 package scopermquery
 
-import "github.com/gsoultan/storm"
+import "github.com/gsoultan/storm/v2"
 
 // UpdateScopeAxis edits an axis's presentation and status.
 //

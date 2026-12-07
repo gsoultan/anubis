@@ -16,7 +16,7 @@ package scopermodel
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
+	"github.com/gsoultan/storm/v2"
 )
 
 // ScopeAxis is public.scope_axes: one dimension a grant can be scoped along.

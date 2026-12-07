@@ -6,12 +6,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/gsoultan/caduceus"
+	"github.com/gsoultan/caduceus/wire"
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/gsoultan/anubis/internal/platform/database"
 	scopepg "github.com/gsoultan/anubis/internal/scope/adapter/postgres"
@@ -103,7 +102,7 @@ func TestConcurrentSubtreeMovesKeepClosureConsistent(t *testing.T) {
 }
 
 func moveSerializable(ctx context.Context, node, parent string) error {
-	tx, err := pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.Serializable})
+	tx, err := pool.BeginTx(ctx, caduceus.TxOptions{IsoLevel: caduceus.Serializable})
 	if err != nil {
 		return err
 	}
@@ -212,7 +211,7 @@ func setupMoveFixture(ctx context.Context, t *testing.T) (tenant, axis string) {
 // Consistent reparents its leaves, so their depth depends on what ran before.
 
 // addIn creates a node inside tx and returns its id.
-func addIn(ctx context.Context, t *testing.T, tx pgx.Tx, tenant, axis, slug, parent string) string {
+func addIn(ctx context.Context, t *testing.T, tx *caduceus.Tx, tenant, axis, slug, parent string) string {
 	t.Helper()
 	var id string
 	if err := tx.QueryRow(ctx,
@@ -223,7 +222,7 @@ func addIn(ctx context.Context, t *testing.T, tx pgx.Tx, tenant, axis, slug, par
 	return id
 }
 
-func capDepthIn(ctx context.Context, t *testing.T, tx pgx.Tx, limit int) {
+func capDepthIn(ctx context.Context, t *testing.T, tx *caduceus.Tx, limit int) {
 	t.Helper()
 	if _, err := tx.Exec(ctx, fmt.Sprintf(
 		`CREATE OR REPLACE FUNCTION scope_max_depth() RETURNS integer
@@ -232,7 +231,7 @@ func capDepthIn(ctx context.Context, t *testing.T, tx pgx.Tx, limit int) {
 	}
 }
 
-func axisRoot(ctx context.Context, t *testing.T, tx pgx.Tx, tenant, axis string) string {
+func axisRoot(ctx context.Context, t *testing.T, tx *caduceus.Tx, tenant, axis string) string {
 	t.Helper()
 	var root string
 	if err := tx.QueryRow(ctx,
@@ -264,7 +263,7 @@ func TestScopeDepthLimitIsNamedNotATypeError(t *testing.T) {
 	if err == nil {
 		t.Fatal("adding past the depth ceiling succeeded")
 	}
-	var pgErr *pgconn.PgError
+	var pgErr *wire.Error
 	if !errors.As(err, &pgErr) {
 		t.Fatalf("not a postgres error: %v", err)
 	}
@@ -314,7 +313,7 @@ func TestScopeMoveRespectsTheDepthLimit(t *testing.T) {
 	if err == nil {
 		t.Fatal("moving a subtree past the depth ceiling succeeded")
 	}
-	var pgErr *pgconn.PgError
+	var pgErr *wire.Error
 	if !errors.As(err, &pgErr) || pgErr.Code != "54000" {
 		t.Fatalf("want SQLSTATE 54000, got %v", err)
 	}

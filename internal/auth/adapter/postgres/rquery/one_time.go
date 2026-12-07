@@ -1,8 +1,8 @@
 package authrquery
 
 import (
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // ConsumedTokenRow is the payload a one-time token carried.

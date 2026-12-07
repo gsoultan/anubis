@@ -7,8 +7,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-
-	_ "github.com/jackc/pgx/v5/stdlib" // database/sql driver "pgx"
+	_ "github.com/gsoultan/caduceus/stdlib" // database/sql driver "caduceus"
 
 	"github.com/gsoultan/anubis/cmd/osiris2anubis/osiris"
 )
@@ -18,7 +17,7 @@ type Source struct {
 }
 
 func Open(ctx context.Context, dsn string) (*Source, error) {
-	db, err := sql.Open("pgx", dsn)
+	db, err := sql.Open("caduceus", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("osiris: open: %w", err)
 	}

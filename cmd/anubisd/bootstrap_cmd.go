@@ -12,7 +12,6 @@ import (
 	"github.com/gsoultan/anubis/internal/platform/config"
 	"github.com/gsoultan/anubis/internal/platform/database"
 	tenancypg "github.com/gsoultan/anubis/internal/tenancy/adapter/postgres"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // runBootstrap provisions a usable installation: tenant, internal realm,
@@ -44,7 +43,7 @@ func runBootstrap(ctx context.Context, logger *slog.Logger, args []string) error
 	if err != nil {
 		return err
 	}
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+	pool, err := database.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}

@@ -3,8 +3,8 @@ package authrquery
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // APIKeyAuthRow is a presented key with the tenant facts every request

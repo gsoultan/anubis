@@ -201,7 +201,7 @@ func IncDeprecated(rpc string) {
 	counter(key("deprecated", rpc)).Add(1)
 }
 
-// PoolStats is the subset of pgxpool.Stat worth alerting on.
+// PoolStats is the subset of caduceus.PoolStat worth alerting on.
 type PoolStats struct {
 	Acquired, Idle, Total, Max int64
 	EmptyAcquireCount          int64

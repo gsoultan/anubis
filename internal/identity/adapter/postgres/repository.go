@@ -8,7 +8,7 @@ import (
 	// the blank import is what makes the rquery declarations executable.
 	_ "github.com/gsoultan/anubis/internal/identity/adapter/postgres/rgen"
 	"github.com/gsoultan/anubis/internal/platform/database"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // Repository implements the identity context's ports over storm. It owns no

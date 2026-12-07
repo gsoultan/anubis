@@ -3,8 +3,8 @@ package controlrquery
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // AssignmentRow is one control-plane assignment. TenantID and TenantSlug are

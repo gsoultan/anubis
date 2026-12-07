@@ -1,8 +1,8 @@
 package tenancyrquery
 
 import (
-	"github.com/gsoultan/storm"
-	"github.com/gsoultan/storm/runtime"
+	"github.com/gsoultan/storm/v2"
+	"github.com/gsoultan/storm/v2/runtime"
 )
 
 // ApplicationRow is one application as the API presents it.

@@ -14,12 +14,11 @@ package auditchain
 
 import (
 	"context"
+	"github.com/gsoultan/caduceus"
 	"io"
 	"log/slog"
 	"os"
 	"testing"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	auditpg "github.com/gsoultan/anubis/internal/audit/adapter/postgres"
 	auditdomain "github.com/gsoultan/anubis/internal/audit/domain"
@@ -27,7 +26,7 @@ import (
 )
 
 var (
-	pool *pgxpool.Pool
+	pool *caduceus.Pool
 	// probeTenant is created for these tests and removed afterwards. It is
 	// NOT the installation's first tenant, and that distinction is the whole
 	// point: TestAuditChainDetectsADeletedRow removes an entry, which breaks
@@ -44,7 +43,7 @@ func TestMain(m *testing.M) {
 	if dsn == "" {
 		os.Exit(0) // nothing to test against; the e2e job sets this
 	}
-	p, err := pgxpool.New(context.Background(), dsn)
+	p, err := database.NewPool(context.Background(), dsn)
 	if err != nil {
 		panic(err)
 	}

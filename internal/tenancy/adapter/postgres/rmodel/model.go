@@ -19,7 +19,7 @@ package tenancyrmodel
 import (
 	"time"
 
-	"github.com/gsoultan/storm"
+	"github.com/gsoultan/storm/v2"
 )
 
 // Tenant is public.tenants. There is no delete path: every grant, identity,
